@@ -32,7 +32,12 @@ FALLBACK = ["cinematic dark apartment interior", "rain at night city window", "m
 
 def queries_for(scene):
     low = scene.lower()
-    chosen = []
+    # Priorizar planos donde Daniel esté presente, no solo fotografías de objetos.
+    chosen = [
+        "young man dark hoodie in dim apartment at night",
+        "young man looking at smartphone in dark bedroom",
+        "man seen from behind in moody apartment interior",
+    ]
     for words, queries in RULES:
         if any(w in low for w in words):
             chosen.extend(queries)
