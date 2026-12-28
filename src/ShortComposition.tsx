@@ -81,12 +81,7 @@ export const MenteFlashShort: React.FC<Props> = ({
         <div style={{ display: "inline-block", padding: "15px 25px", borderRadius: 999, border: `2px solid ${scene.accent}`, color: "white", background: "rgba(5,6,13,.62)", fontSize: 25, fontWeight: 800, letterSpacing: 5, marginBottom: 45, textShadow: "0 2px 10px #000" }}>{scene.kicker}</div>
         <div style={{ whiteSpace: "pre-line", fontSize: 78, lineHeight: 1.16, fontWeight: 900, letterSpacing: -2, textShadow: "0 8px 35px rgba(0,0,0,.9)" }}>{scene.title}</div>
       </div>
-      <div style={{ position: "absolute", bottom: 115, left: 80, right: 80, height: 8, background: "rgba(255,255,255,.28)", borderRadius: 20, zIndex: 3 }}>
-        <div style={{ height: "100%", width: `${(frame / totalDuration) * 100}%`, background: scene.accent, borderRadius: 20 }} />
-      </div>
-      <div style={{ position: "absolute", right: 80, bottom: 145, zIndex: 3, fontSize: 18, color: "white", opacity: 0.8, textShadow: "0 2px 8px #000" }}>
-        {shots.length ? `PLANO ${shotIndex + 1}/${shots.length}` : "IMAGEN PENDIENTE"}
-      </div>
+
     </AbsoluteFill>
   );
 };
