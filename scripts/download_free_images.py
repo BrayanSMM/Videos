@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Descarga planos gratuitos de Wikimedia Commons para un episodio.
+"""Descarga planos gratuitos de Openverse para un episodio.
 
-Cada archivo conserva autor, licencia y URL de origen en credits.json.
+Cada archivo conserva autor, licencia y URL de origen en credits.json. Usa la API anónima gratuita de Openverse.
 Revisa las licencias y el encaje visual antes de publicar el vídeo.
 """
 import argparse
@@ -38,44 +38,41 @@ def queries_for(scene):
             chosen.extend(queries)
     return list(dict.fromkeys(chosen + FALLBACK))[:6]
 
-def search_commons(query, used):
+def search_openverse(query, used):
+    """Busca imágenes con licencias abiertas en Openverse (acceso anónimo gratuito)."""
     params = {
-        "action": "query", "generator": "search", "gsrsearch": query,
-        "gsrnamespace": 6, "gsrlimit": 15, "prop": "imageinfo",
-        "iiprop": "url|size|extmetadata", "iiurlwidth": 1600,
-        "format": "json"
+        "q": query,
+        "page_size": 20,
+        "license": "cc0,pdm,by,by-sa",
+        "license_type": "commercial",
+        "mature": "false",
     }
-    req = Request(API + "?" + urlencode(params), headers=HEADERS)
-    with urlopen(req, timeout=30) as response:
+    req = Request("https://api.openverse.org/v1/images/?" + urlencode(params), headers=HEADERS)
+    with urlopen(req, timeout=35) as response:
         data = json.load(response)
-    pages = data.get("query", {}).get("pages", {})
     candidates = []
-    for page in pages.values():
-        info = (page.get("imageinfo") or [{}])[0]
-        meta = info.get("extmetadata", {})
-        license_name = meta.get("LicenseShortName", {}).get("value", "")
-        mime = info.get("mime", "").lower()
-        # Commons también devuelve PDF, audio y vídeo: nunca guardarlos como JPG.
-        if mime not in ("image/jpeg", "image/png", "image/webp"):
-            continue
-        if not any(x.lower() in license_name.lower() for x in ALLOWED):
-            continue
-        if info.get("width", 0) < 600 or info.get("height", 0) < 400:
-            continue
-        title = page.get("title", "")
+    for item in data.get("results", []):
+        title = item.get("title") or "Imagen sin título"
         if title in used:
+            continue
+        if (item.get("width") or 0) < 600 or (item.get("height") or 0) < 400:
+            continue
+        license_code = (item.get("license") or "").lower()
+        if license_code not in ("cc0", "pdm", "by", "by-sa"):
+            continue
+        url = item.get("url") or item.get("thumbnail")
+        if not url or not url.startswith("https://"):
             continue
         candidates.append({
             "title": title,
-            "url": info.get("thumburl") or info.get("url"),
-            "mime": mime,
-            "source_url": info.get("descriptionurl"),
-            "author": meta.get("Artist", {}).get("value", "Autor no indicado"),
-            "credit": meta.get("Credit", {}).get("value", ""),
-            "license": license_name,
-            "license_url": meta.get("LicenseUrl", {}).get("value", ""),
-            "width": info.get("width"),
-            "height": info.get("height"),
+            "url": url,
+            "source_url": item.get("foreign_landing_url") or item.get("detail_url"),
+            "author": item.get("creator") or "Autor no indicado",
+            "credit": item.get("attribution") or "",
+            "license": f"{license_code.upper()} {item.get('license_version') or ''}".strip(),
+            "license_url": item.get("license_url") or "",
+            "width": item.get("width"),
+            "height": item.get("height"),
         })
     return candidates
 
@@ -97,9 +94,9 @@ def main():
         got = 0
         for query in queries_for(narration):
             try:
-                results = search_commons(query, used)
+                results = search_openverse(query, used)
             except Exception as exc:
-                print(f"Aviso al buscar '{query}': {exc}")
+                print(f"Aviso al buscar en Openverse '{query}': {exc}")
                 continue
             for item in results:
                 if got >= args.limit:
@@ -124,7 +121,7 @@ def main():
                     if not valid:
                         print(f"Saltada descarga con formato inesperado: {item['title']}")
                         continue
-                    destination.write_bytes(payload)
+                    ext = {"image/jpeg": ".jpg", "image/png": ".png", "image/webp": ".webp"}[content_type]\n                    destination = folder / (filename + ext)\n                    destination.write_bytes(payload)
                 except Exception as exc:
                     print(f"No se pudo descargar {item['title']}: {exc}")
                     continue
@@ -136,7 +133,7 @@ def main():
                 print(f"OK {item['file']} — {item['title']} [{item['license']}]")
             if got >= args.limit:
                 break
-            time.sleep(1.5)
+            time.sleep(2.5)
         if got == 0:
             print(f"Sin imágenes válidas para escena {scene_index}; el render usará el fondo de reserva.")
     out = root / "public" / "images" / f"episode-{args.episode:02d}" / "credits.json"
