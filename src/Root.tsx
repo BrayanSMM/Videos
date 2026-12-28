@@ -18,7 +18,7 @@ export const RemotionRoot: React.FC = () => (
     calculateMetadata={({ props }) => {
       const durations = (props as EpisodeProps).sceneDurations ?? [255, 255, 255, 255];
       return {
-        durationInFrames: durations.reduce((total, value) => total + value, 0)
+        durationInFrames: durations.reduce((total, value) => total + value, 0) + 150
       };
     }}
   />
