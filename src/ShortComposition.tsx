@@ -12,11 +12,13 @@ const scenes = [
 type Props = {
   sceneDurations?: number[];
   sceneImages?: string[][];
+  nextPart?: number;
 };
 
 export const MenteFlashShort: React.FC<Props> = ({
   sceneDurations = [255, 255, 255, 255],
-  sceneImages = []
+  sceneImages = [],
+  nextPart = 2
 }) => {
   const frame = useCurrentFrame();
   const durations = scenes.map((_, index) => index === 4 ? 150 : Math.max(1, sceneDurations[index] ?? 255));
@@ -59,7 +61,7 @@ export const MenteFlashShort: React.FC<Props> = ({
         <div style={{ zIndex: 2, textAlign: "center", padding: "0 65px", transform: `scale(${pop})` }}>
           <div style={{ fontSize: 48, fontWeight: 900, letterSpacing: 5, marginBottom: 55, textShadow: "0 5px 20px rgba(0,0,0,.25)" }}>¿QUIERES SABER QUÉ PASA?</div>
           <div style={{ fontSize: 112, fontWeight: 1000, lineHeight: 1.05, textShadow: `0 8px 30px rgba(0,0,0,${glow})` }}>LIKE</div>
-          <div style={{ fontSize: 64, fontWeight: 900, marginTop: 18, textShadow: "0 4px 18px rgba(0,0,0,.3)" }}>PARA PARTE DOS</div>
+          <div style={{ fontSize: 64, fontWeight: 900, marginTop: 18, textShadow: "0 4px 18px rgba(0,0,0,.3)" }}>PARA PARTE {nextPart}</div>
           <div style={{ display: "inline-block", marginTop: 65, padding: "25px 48px", borderRadius: 28, background: "white", color: "#7c2d92", fontSize: 54, fontWeight: 1000, boxShadow: "0 12px 35px rgba(0,0,0,.25)", transform: `scale(${1 + (pop - 1) * 0.5})` }}>＋ SUSCRÍBETE</div>
         </div>
       </AbsoluteFill>
