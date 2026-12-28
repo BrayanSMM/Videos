@@ -19,7 +19,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "output"
 VIDEO = OUTPUT / "mente-flash-demo.mp4"
-FINAL_VIDEO = OUTPUT / "mente-flash-con-voz.mp4"
+FINAL_VIDEO = OUTPUT / "mente-flash-subtitulado.mp4"
 MODEL = "es_ES-davefx-medium"
 FPS = 30
 SCENE_SECONDS = 7.5
@@ -80,16 +80,68 @@ def main() -> int:
         "-c:a", "pcm_s16le", str(narration),
     ])
 
-    print("Montando la narración sobre el vídeo...")
+    print("Analizando la narración para obtener tiempos reales de cada palabra...")
+    try:
+        from faster_whisper import WhisperModel
+    except ImportError:
+        print("Falta faster-whisper. Instálalo con: python -m pip install faster-whisper", file=sys.stderr)
+        return 1
+
+    model = WhisperModel("tiny", device="cpu", compute_type="int8")
+    segments, _info = model.transcribe(
+        str(narration), language="es", word_timestamps=True, vad_filter=True
+    )
+    words = [word for segment in segments if segment.words for word in segment.words]
+    if not words:
+        print("ERROR: Whisper no ha detectado palabras en la narración.", file=sys.stderr)
+        return 1
+
+    groups = []
+    current = []
+    for word in words:
+        current.append(word)
+        if len(current) >= 4 or word.word.strip().endswith((".", ",", "?", "!", ";", ":")):
+            groups.append(current)
+            current = []
+    if current:
+        groups.append(current)
+
+    def ass_time(seconds: float) -> str:
+        total = max(0, round(seconds * 100))
+        hours, remainder = divmod(total, 360000)
+        minutes, remainder = divmod(remainder, 6000)
+        secs, centis = divmod(remainder, 100)
+        return f"{hours}:{minutes:02d}:{secs:02d}.{centis:02d}"
+
+    ass_lines = [
+        "[Script Info]", "ScriptType: v4.00+", "PlayResX: 1080",
+        "PlayResY: 1920", "WrapStyle: 2", "ScaledBorderAndShadow: yes", "",
+        "[V4+ Styles]",
+        "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding",
+        "Style: Default,Arial,52,&H00FFFFFF,&H0000FFFF,&H00101018,&HCC080A16,-1,0,0,0,100,100,0,0,3,2,0,2,70,70,330,1",
+        "", "[Events]",
+        "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text"
+    ]
+    for group in groups:
+        phrase = " ".join(item.word.strip() for item in group).strip()
+        phrase = phrase.replace("{", r"\\{").replace("}", r"\\}")
+        ass_lines.append(
+            f"Dialogue: 0,{ass_time(group[0].start)},{ass_time(group[-1].end)},Default,,0,0,0,,{phrase}"
+        )
+    subtitle_file = OUTPUT / "subtitulos-sincronizados.ass"
+    subtitle_file.write_text("\\n".join(ass_lines) + "\\n", encoding="utf-8-sig")
+
+    print("Renderizando el vídeo con subtítulos sincronizados...")
     run([
         "ffmpeg", "-y", "-i", str(VIDEO), "-i", str(narration),
+        "-vf", "subtitles=output/subtitulos-sincronizados.ass",
         "-map", "0:v:0", "-map", "1:a:0",
-        "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
-        "-shortest", str(FINAL_VIDEO),
+        "-c:v", "libx264", "-preset", "veryfast", "-crf", "18",
+        "-c:a", "aac", "-b:a", "192k", "-shortest", str(FINAL_VIDEO)
     ])
 
-    print(f"\nLISTO: {FINAL_VIDEO}")
-    print("La narración está dividida en cuatro bloques sincronizados con las cuatro escenas.")
+    print(f"\\nLISTO: {FINAL_VIDEO}")
+    print("Subtítulos generados con marcas temporales detectadas palabra a palabra.")
     return 0
 
 
