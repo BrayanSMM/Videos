@@ -18,7 +18,7 @@ export const MenteFlashShort: React.FC<Props> = ({
   sceneImages = []
 }) => {
   const frame = useCurrentFrame();
-  const durations = scenes.map((_, index) => Math.max(1, sceneDurations[index] ?? 255));
+  const durations = scenes.map((_, index) => index === 4 ? 150 : Math.max(1, sceneDurations[index] ?? 255));
   const totalDuration = durations.reduce((total, value) => total + value, 0);
   let sceneIndex = 0;
   let sceneStart = 0;
@@ -43,6 +43,27 @@ export const MenteFlashShort: React.FC<Props> = ({
   const exit = interpolate(localFrame, [sceneDuration - 18, sceneDuration], [1, 0], { extrapolateLeft: "clamp" });
   const opacity = Math.min(enter, exit);
   const zoom = 1.04 + Math.min(0.08, localFrame / Math.max(1, sceneDuration) * 0.08);
+  const isOutro = sceneIndex === 4;
+  const pop = interpolate(localFrame % 45, [0, 12, 24, 45], [0.94, 1.08, 1, 1], { extrapolateRight: "clamp" });
+  const glow = 0.55 + 0.35 * Math.sin(localFrame / 8);
+
+  if (isOutro) {
+    return (
+      <AbsoluteFill style={{ background: "linear-gradient(135deg, #ff3d77 0%, #ff8a00 30%, #8b5cf6 65%, #16c7d9 100%)", color: "white", fontFamily: "Arial, Helvetica, sans-serif", overflow: "hidden", justifyContent: "center", alignItems: "center" }}>
+        <AbsoluteFill style={{ background: "radial-gradient(circle at 20% 20%, rgba(255,255,255,.35), transparent 28%), radial-gradient(circle at 80% 75%, rgba(255,255,255,.24), transparent 30%)" }} />
+        <div style={{ position: "absolute", top: 220, left: 80, fontSize: 110, transform: `rotate(-12deg) scale(${pop})` }}>✨</div>
+        <div style={{ position: "absolute", top: 360, right: 90, fontSize: 100, transform: `rotate(12deg) scale(${1.08 - (pop - 0.94)})` }}>💜</div>
+        <div style={{ position: "absolute", bottom: 300, left: 100, fontSize: 105, transform: `rotate(10deg) scale(${pop})` }}>🔥</div>
+        <div style={{ position: "absolute", bottom: 230, right: 100, fontSize: 100 }}>⭐</div>
+        <div style={{ zIndex: 2, textAlign: "center", padding: "0 65px", transform: `scale(${pop})` }}>
+          <div style={{ fontSize: 48, fontWeight: 900, letterSpacing: 5, marginBottom: 55, textShadow: "0 5px 20px rgba(0,0,0,.25)" }}>¿QUIERES SABER QUÉ PASA?</div>
+          <div style={{ fontSize: 112, fontWeight: 1000, lineHeight: 1.05, textShadow: `0 8px 30px rgba(0,0,0,${glow})` }}>LIKE</div>
+          <div style={{ fontSize: 64, fontWeight: 900, marginTop: 18, textShadow: "0 4px 18px rgba(0,0,0,.3)" }}>PARA PARTE DOS</div>
+          <div style={{ display: "inline-block", marginTop: 65, padding: "25px 48px", borderRadius: 28, background: "white", color: "#7c2d92", fontSize: 54, fontWeight: 1000, boxShadow: "0 12px 35px rgba(0,0,0,.25)", transform: `scale(${1 + (pop - 1) * 0.5})` }}>＋ SUSCRÍBETE</div>
+        </div>
+      </AbsoluteFill>
+    );
+  }
 
   return (
     <AbsoluteFill style={{ backgroundColor: "#05060d", color: "white", fontFamily: "Arial, Helvetica, sans-serif", overflow: "hidden" }}>
