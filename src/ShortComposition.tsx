@@ -2,10 +2,30 @@ import React from "react";
 import { AbsoluteFill, interpolate, useCurrentFrame } from "remotion";
 
 const scenes = [
-  { kicker: "MENTE FLASH", title: "Tu cerebro\npuede aprender\nmás rápido", accent: "#8B5CF6" },
-  { kicker: "TRUCO 01", title: "Haz preguntas\nantes de leer", accent: "#06B6D4" },
-  { kicker: "TRUCO 02", title: "Explica la idea\ncon tus palabras", accent: "#F59E0B" },
-  { kicker: "RECUERDA", title: "Aprender mejor\nes practicar", accent: "#22C55E" },
+  {
+    kicker: "MENTE FLASH",
+    title: "Tu cerebro\npuede aprender\nmás rápido",
+    caption: "Hay formas de aprender mejor cada día.",
+    accent: "#8B5CF6"
+  },
+  {
+    kicker: "TRUCO 01",
+    title: "Haz preguntas\nantes de leer",
+    caption: "Activa tu curiosidad antes de empezar.",
+    accent: "#06B6D4"
+  },
+  {
+    kicker: "TRUCO 02",
+    title: "Explica la idea\ncon tus palabras",
+    caption: "Si puedes explicarlo, lo estás entendiendo.",
+    accent: "#F59E0B"
+  },
+  {
+    kicker: "RECUERDA",
+    title: "Aprender mejor\nes practicar",
+    caption: "Guarda este consejo y ponlo a prueba.",
+    accent: "#22C55E"
+  }
 ];
 
 export const MenteFlashShort: React.FC = () => {
@@ -18,6 +38,7 @@ export const MenteFlashShort: React.FC = () => {
   const exit = interpolate(localFrame, [sceneDuration - 18, sceneDuration], [1, 0], { extrapolateLeft: "clamp" });
   const opacity = Math.min(enter, exit);
   const translateY = interpolate(enter, [0, 1], [70, 0]);
+  const captionOpacity = interpolate(localFrame, [28, 42], [0, 1], { extrapolateRight: "clamp" });
 
   return (
     <AbsoluteFill style={{
@@ -61,6 +82,15 @@ export const MenteFlashShort: React.FC = () => {
           margin: "70px auto 0"
         }} />
       </div>
+      <div style={{
+        position: "absolute", bottom: 235, left: 90, right: 90,
+        opacity: captionOpacity, textAlign: "center", zIndex: 3,
+        padding: "22px 26px", borderRadius: 22,
+        background: "rgba(10, 12, 28, 0.82)",
+        border: "1px solid rgba(255,255,255,0.16)",
+        fontSize: 34, fontWeight: 700, lineHeight: 1.25,
+        textShadow: "0 3px 12px rgba(0,0,0,.55)"
+      }}>{scene.caption}</div>
       <div style={{
         position: "absolute", bottom: 115, left: 80, right: 80,
         height: 8, background: "rgba(255,255,255,.16)", borderRadius: 20
