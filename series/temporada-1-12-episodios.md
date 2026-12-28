@@ -1,7 +1,7 @@
 # EL MENSAJE DE LAS 03:33
 ## Temporada 1 — 12 episodios de misterio y suspense
 
-**Formato:** 12 Shorts conectados, 30–45 segundos cada uno.  
+**Formato:** 12 Shorts conectados, aproximadamente 60–90 segundos cada uno, con duración variable según la narración.  
 **Estética:** thriller cinematográfico realista, vertical 9:16, noche, lluvia, sombras profundas, luces frías y acentos de color.  
 **Tono:** oscuro, tensión creciente, giros inesperados y cliffhangers.  
 **Protagonista:** Daniel, 22 años. Mantener el mismo rostro, peinado y vestuario base en todos los episodios.  
@@ -20,7 +20,7 @@
 ---
 
 ## EPISODIO 01 — El primer mensaje
-**Duración objetivo:** 34 s. **Pregunta:** ¿quién conoce el futuro de Daniel?
+**Duración orientativa:** variable, aproximadamente 60–90 s. **Pregunta:** ¿quién conoce el futuro de Daniel?
 
 1. **0–8,5 s — La hora.** Plano detalle del móvil vibrando en la mesilla. La pantalla marca 03:33. Narración: «A las tres y treinta y tres de la madrugada, el móvil de Daniel vibró. Un mensaje de un número desconocido iluminó la habitación».
 2. **8,5–17 s — La advertencia.** Daniel lee el mensaje: «Mañana no salgas de casa». Narración: «Decía: mañana no salgas de casa. Daniel soltó una risa nerviosa. Entonces llegó otro mensaje: soy tú, dentro de diez años».
@@ -29,7 +29,7 @@
 **Cliffhanger:** «No estás solo en casa». Corte a negro con una vibración.
 
 ## EPISODIO 02 — La fotografía
-**Duración:** 34–40 s. **Pregunta:** ¿dónde está la figura?
+**Duración orientativa:** variable, aproximadamente 60–90 s. **Pregunta:** ¿dónde está la figura?
 
 1. **0–8 s:** Daniel compara la foto con su habitación. Narración: «Daniel miró la puerta. Seguía cerrada con llave. Pero en la fotografía, la silueta estaba justo al otro lado».
 2. **8–17 s:** Amplía la imagen; descubre una mano apoyada en el marco. Narración: «Amplió la imagen hasta que vio algo peor: una mano sujetaba el marco de su puerta».
@@ -38,7 +38,7 @@
 **Cliffhanger:** en la pantalla aparece: «No te gires».
 
 ## EPISODIO 03 — No te gires
-**Duración:** 35–40 s. **Pregunta:** ¿la figura está realmente en la habitación?
+**Duración orientativa:** variable, aproximadamente 60–90 s. **Pregunta:** ¿la figura está realmente en la habitación?
 
 1. **0–8 s:** Daniel se queda inmóvil, mirando el móvil. Narración: «Daniel dejó de respirar. El mensaje seguía en la pantalla: no te gires».
 2. **8–17 s:** Se oye un crujido detrás de él. Narración: «Entonces escuchó el suelo crujir a su espalda. No era la madera. Alguien acababa de dar un paso».
@@ -119,7 +119,7 @@
 **Cliffhanger:** «Ya has elegido».
 
 ## EPISODIO 12 — El original
-**Duración:** 38–45 s. **Pregunta:** ¿quién es el Daniel real?
+**Duración orientativa:** variable, aproximadamente 60–90 s. **Pregunta:** ¿quién es el Daniel real?
 
 1. **0–9 s:** Daniel lee el mensaje y mira sus manos, confundido. Narración: «El mensaje decía: ya has elegido. Daniel miró sus manos. No recordaba haber tomado ninguna decisión».
 2. **9–19 s:** En el espejo, la habitación aparece intacta y el otro Daniel está dentro. Narración: «En el espejo, el otro Daniel estaba sentado en la cama. Parecía tranquilo. Parecía estar en casa».
@@ -132,7 +132,7 @@
 
 ## Plantilla de producción para todos los episodios
 1. Generar cuatro planos cinematográficos coherentes con el mismo personaje y localización.
-2. Mantener 4 escenas por episodio, con duración variable para que el total quede entre 30 y 45 segundos.
+2. Mantener 4 escenas por episodio, con narración ampliada y duración variable. El catálogo series/episodes.json contiene los textos completos vigentes y es la fuente de verdad para el render.
 3. Generar la voz española con Piper.
 4. Transcribir con Faster-Whisper y obtener marcas temporales por palabra.
 5. Mostrar subtítulos karaoke dentro de un único recuadro inferior.
@@ -140,4 +140,4 @@
 7. Terminar con cliffhanger y tarjeta «PARTE SIGUIENTE».
 8. Exportar MP4 vertical 1080x1920, 30 FPS.
 
-**Estado:** temporada completa desarrollada narrativamente. El generador actual está preparado para el episodio 1; los episodios 2–12 aún requieren incorporar sus guiones y planos al flujo de producción.
+**Estado:** los 12 episodios tienen narraciones ampliadas en series/episodes.json. El render calcula el tiempo de cada escena a partir de sus palabras y mantiene la sincronización de voz y subtítulos. Las imágenes cinematográficas por escena todavía deben incorporarse al flujo de producción.
