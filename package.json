@@ -1,0 +1,22 @@
+{
+  "name": "mente-flash-studio",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Generador local y gratuito de YouTube Shorts con Remotion.",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "render:demo": "remotion render src/index.ts MenteFlashDemo output/mente-flash-demo.mp4",
+    "build": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@remotion/cli": "latest",
+    "react": "latest",
+    "react-dom": "latest",
+    "remotion": "latest"
+  },
+  "devDependencies": {
+    "@types/react": "latest",
+    "@types/react-dom": "latest",
+    "typescript": "latest"
+  }
+}
