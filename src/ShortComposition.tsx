@@ -6,24 +6,28 @@ const scenes = [
     kicker: "MENTE FLASH",
     title: "Tu cerebro\npuede aprender\nmás rápido",
     caption: "Comprender es mejor que memorizar sin pensar.",
+    subtitles: [{ start: 18, end: 105, text: "Tu cerebro puede aprender más rápido" }, { start: 105, end: 220, text: "Comprende cada idea, no memorices sin pensar" }],
     accent: "#8B5CF6"
   },
   {
     kicker: "TRUCO 01",
     title: "Haz preguntas\nantes de leer",
     caption: "Haz preguntas para activar tu curiosidad.",
+    subtitles: [{ start: 12, end: 105, text: "Mira el título y hazte preguntas" }, { start: 105, end: 220, text: "Tu mente buscará respuestas y prestará atención" }],
     accent: "#06B6D4"
   },
   {
     kicker: "TRUCO 02",
     title: "Explica la idea\ncon tus palabras",
     caption: "Explica lo aprendido sin mirar tus apuntes.",
+    subtitles: [{ start: 12, end: 105, text: "Cierra el libro y explica lo aprendido" }, { start: 105, end: 220, text: "Si te atascas, revisa esa parte" }],
     accent: "#F59E0B"
   },
   {
     kicker: "RECUERDA",
     title: "Aprender mejor\nes practicar",
     caption: "Practica y repasa un poco cada día.",
+    subtitles: [{ start: 12, end: 105, text: "Practica un poco cada día" }, { start: 105, end: 220, text: "Repasa y guarda este consejo" }],
     accent: "#22C55E"
   }
 ];
@@ -39,6 +43,12 @@ export const MenteFlashShort: React.FC = () => {
   const opacity = Math.min(enter, exit);
   const translateY = interpolate(enter, [0, 1], [70, 0]);
   const captionOpacity = interpolate(localFrame, [28, 42], [0, 1], { extrapolateRight: "clamp" });
+  const activeSubtitle = scene.subtitles.find(
+    (item) => localFrame >= item.start && localFrame < item.end
+  );
+  const subtitleOpacity = activeSubtitle
+    ? interpolate(localFrame, [activeSubtitle.start, activeSubtitle.start + 8, activeSubtitle.end - 8, activeSubtitle.end], [0, 1, 1, 0], { extrapolateRight: "clamp" })
+    : 0;
 
   return (
     <AbsoluteFill style={{
