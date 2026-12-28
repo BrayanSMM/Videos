@@ -6,7 +6,7 @@ export const RemotionRoot: React.FC = () => (
   <Composition
     id="MenteFlashDemo"
     component={MenteFlashShort}
-    durationInFrames={900}
+    durationInFrames={1020}
     fps={30}
     width={1080}
     height={1920}
