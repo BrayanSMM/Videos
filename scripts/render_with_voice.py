@@ -65,7 +65,26 @@ def main() -> int:
         return 1
     OUTPUT.mkdir(exist_ok=True)
     props_file = OUTPUT / "episode-props.json"
-    props_file.write_text(json.dumps({"sceneDurations": scene_frames}), encoding="utf-8")
+    image_root = ROOT / "public" / "images" / f"episode-{EPISODE_ID:02d}"
+    image_extensions = {".jpg", ".jpeg", ".png", ".webp"}
+    scene_images = []
+    for scene_number in range(1, len(SCENES) + 1):
+        scene_folder = image_root / f"scene-{scene_number:02d}"
+        files = sorted(
+            path for path in scene_folder.iterdir()
+            if path.is_file() and path.suffix.lower() in image_extensions
+        ) if scene_folder.exists() else []
+        scene_images.append([
+            path.relative_to(ROOT / "public").as_posix() for path in files
+        ])
+    props_file.write_text(
+        json.dumps({"sceneDurations": scene_frames, "sceneImages": scene_images}),
+        encoding="utf-8"
+    )
+    shot_count = sum(len(items) for items in scene_images)
+    print(f"Imágenes encontradas: {shot_count} en {image_root}")
+    if shot_count == 0:
+        print("AVISO: No hay imágenes instaladas todavía. Se mostrará el fondo de reserva.")
     print(f"Duración calculada: {total_seconds:.1f} segundos. Renderizando la base visual...")
     run(["npx.cmd", "remotion", "render", "src/index.ts", "MenteFlashDemo", str(VIDEO.relative_to(ROOT)), f"--props={props_file.relative_to(ROOT).as_posix()}"])
     segment_files: list[Path] = []
