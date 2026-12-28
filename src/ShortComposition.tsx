@@ -92,15 +92,6 @@ export const MenteFlashShort: React.FC = () => {
           margin: "70px auto 0"
         }} />
       </div>
-      <div style={{
-        position: "absolute", bottom: 235, left: 90, right: 90,
-        opacity: captionOpacity, textAlign: "center", zIndex: 3,
-        padding: "22px 26px", borderRadius: 22,
-        background: "rgba(10, 12, 28, 0.82)",
-        border: "1px solid rgba(255,255,255,0.16)",
-        fontSize: 34, fontWeight: 700, lineHeight: 1.25,
-        textShadow: "0 3px 12px rgba(0,0,0,.55)"
-      }}>{""}</div>
       {activeSubtitle && (
         <div style={{
           position: "absolute", bottom: 405, left: 82, right: 82,
