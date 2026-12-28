@@ -5,7 +5,8 @@ const scenes = [
   { kicker: "EL MENSAJE · PARTE 01", title: "UN MENSAJE\nA LAS 03:33", accent: "#8B5CF6" },
   { kicker: "ALGO NO CUADRA", title: "NO DEBES\nSALIR MAÑANA", accent: "#06B6D4" },
   { kicker: "LA PRUEBA", title: "UNA FOTO\nIMPOSIBLE", accent: "#F59E0B" },
-  { kicker: "NO ESTÁS SOLO", title: "HAY ALGUIEN\nEN TU CASA", accent: "#EF4444" }
+  { kicker: "NO ESTÁS SOLO", title: "HAY ALGUIEN\nEN TU CASA", accent: "#EF4444" },
+  { kicker: "", title: "", accent: "#FF4D8D", outro: true }
 ];
 
 type Props = {
