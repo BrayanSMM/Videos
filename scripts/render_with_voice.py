@@ -24,7 +24,10 @@ VIDEO = OUTPUT / "mente-flash-demo.mp4"
 FINAL_VIDEO = OUTPUT / "episodio-01.mp4"
 MODEL = "es_ES-davefx-medium"
 FPS = 30
-SCENE_SECONDS = 8.5
+def scene_duration(text: str) -> float:
+    words = len(text.split())
+    return round(max(7.5, min(14.0, words / 2.7 + 1.2)), 2)
+
 
 CATALOG = ROOT / "series" / "episodes.json"
 SCENES: list[str] = []
@@ -52,19 +55,23 @@ def main() -> int:
     EPISODE_ID = selected["id"]
     EPISODE_TITLE = selected["title"]
     SCENES = selected["scenes"]
+    scene_durations = [scene_duration(scene) for scene in SCENES]
+    scene_frames = [round(seconds * FPS) for seconds in scene_durations]
+    total_seconds = sum(scene_durations)
     FINAL_VIDEO = OUTPUT / f"episodio-{EPISODE_ID:02d}.mp4"
     print(f"\nMENTE FLASH STUDIO — Episodio {EPISODE_ID}: {EPISODE_TITLE}\n")
     if shutil.which("ffmpeg") is None:
         print("ERROR: FFmpeg no está disponible en PATH.", file=sys.stderr)
         return 1
-    if not VIDEO.exists():
-        print(f"ERROR: No encuentro {VIDEO}. Primero ejecuta npm.cmd run render:demo.", file=sys.stderr)
-        return 1
-
     OUTPUT.mkdir(exist_ok=True)
+    props_file = OUTPUT / "episode-props.json"
+    props_file.write_text(json.dumps({"sceneDurations": scene_frames}), encoding="utf-8")
+    print(f"Duración calculada: {total_seconds:.1f} segundos. Renderizando la base visual...")
+    run(["npx.cmd", "remotion", "render", "src/index.ts", "MenteFlashDemo", str(VIDEO.relative_to(ROOT)), f"--props={props_file.relative_to(ROOT).as_posix()}"])
     segment_files: list[Path] = []
 
     for index, paragraph in enumerate(SCENES, start=1):
+        duration = scene_durations[index - 1]
         raw_wav = OUTPUT / f"narracion-escena-{index}-raw.wav"
         fixed_wav = OUTPUT / f"narracion-escena-{index}.wav"
         print(f"Generando narración de la escena {index}/4...")
@@ -74,11 +81,11 @@ def main() -> int:
             "-f", str(raw_wav),
             "--", paragraph,
         ])
-        # Cada bloque ocupa exactamente 7,5 segundos, igual que su escena.
+        # Cada bloque ocupa el tiempo calculado para su escena.
         run([
             "ffmpeg", "-y", "-loglevel", "error",
             "-i", str(raw_wav),
-            "-af", f"apad=pad_dur={SCENE_SECONDS},atrim=duration={SCENE_SECONDS}",
+            "-af", f"apad=pad_dur={duration},atrim=duration={duration}",
             "-ar", "22050", "-ac", "1",
             str(fixed_wav),
         ])
@@ -161,7 +168,7 @@ def main() -> int:
         "-c:a", "aac", "-b:a", "192k", "-shortest", str(FINAL_VIDEO)
     ])
 
-    print(f"\\nLISTO: {FINAL_VIDEO}")
+    print(f"\\nLISTO: {FINAL_VIDEO} ({total_seconds:.1f} segundos)")
     print("Subtítulos karaoke: cada palabra se resalta al pronunciarse, usando sus tiempos detectados.")
     return 0
 
