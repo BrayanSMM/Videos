@@ -117,8 +117,8 @@ def main():
                         continue
                     # Verificar firma real del archivo, no solo su extensión HTTP.
                     valid = (
-                        (content_type == "image/jpeg" and payload.startswith(b"\\xff\\xd8\\xff")) or
-                        (content_type == "image/png" and payload.startswith(b"\\x89PNG\\r\\n\\x1a\\n")) or
+                        (content_type == "image/jpeg" and payload.startswith(bytes.fromhex("FFD8FF"))) or
+                        (content_type == "image/png" and payload.startswith(bytes.fromhex("89504E470D0A1A0A"))) or
                         (content_type == "image/webp" and payload[:4] == b"RIFF" and payload[8:12] == b"WEBP")
                     )
                     if not valid:
