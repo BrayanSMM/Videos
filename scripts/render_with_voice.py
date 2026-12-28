@@ -129,6 +129,7 @@ def main() -> int:
     run([
         "ffmpeg", "-y", "-loglevel", "error",
         "-f", "concat", "-safe", "0", "-i", str(concat_file),
+        "-af", "apad=pad_dur=5",
         "-c:a", "pcm_s16le", str(narration),
     ])
 
