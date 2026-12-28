@@ -19,17 +19,17 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "output"
 VIDEO = OUTPUT / "mente-flash-demo.mp4"
-FINAL_VIDEO = OUTPUT / "mente-flash-subtitulado.mp4"
+FINAL_VIDEO = OUTPUT / "episodio-01.mp4"
 MODEL = "es_ES-davefx-medium"
 FPS = 30
-SCENE_SECONDS = 7.5
+SCENE_SECONDS = 8.5
 
-# Cada párrafo corresponde a una de las cuatro escenas del vídeo.
+# Cada párrafo corresponde a una escena del episodio narrativo.
 SCENES = [
-    "Tu cerebro puede aprender más rápido cuando participas activamente. No se trata de memorizar sin pensar, sino de comprender cada idea.",
-    "Antes de leer un tema, mira el título y hazte preguntas. Así tu mente busca respuestas y presta más atención.",
-    "Después, cierra el libro y explica lo aprendido con tus propias palabras. Si te atascas, vuelve a revisar esa parte.",
-    "Por último, practica un poco cada día y repasa lo importante. Guarda este consejo y síguenos para aprender más.",
+    "A las tres y treinta y tres de la madrugada, el móvil de Daniel vibró. Un mensaje de un número desconocido iluminó la habitación.",
+    "Decía: mañana no salgas de casa. Daniel soltó una risa nerviosa. Entonces llegó otro mensaje: soy tú, dentro de diez años.",
+    "Pensó que era una broma, hasta que recibió una fotografía de su dormitorio. La imagen parecía tomada desde dentro de su propia casa.",
+    "Daniel amplió la foto. Detrás de él había una silueta oscura. El teléfono vibró otra vez: no estás solo en casa.",
 ]
 
 
