@@ -41,20 +41,20 @@
       ],
       "overlays": [
         {
-          "kicker": "LA FOTOGRAFÍA",
-          "title": "LA PUERTA ESTÁ CERRADA"
+          "kicker": "LA CERRADURA",
+          "title": "LA PUERTA SIGUE CERRADA"
         },
         {
           "kicker": "AL OTRO LADO",
           "title": "UNA MANO EN LA PUERTA"
         },
         {
-          "kicker": "LA SEGUNDA FOTO",
-          "title": "ALGO SE HA ACERCADO"
+          "kicker": "OTRA FOTOGRAFÍA",
+          "title": "LA FIGURA SIGUE AHÍ"
         },
         {
-          "kicker": "NO TE GIRES",
-          "title": "ESTÁ DETRÁS DE TI"
+          "kicker": "EL ÚLTIMO MENSAJE",
+          "title": "NO TE GIRES"
         }
       ]
     },
