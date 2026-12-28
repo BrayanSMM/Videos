@@ -2,39 +2,35 @@ import React from "react";
 import { AbsoluteFill, interpolate, useCurrentFrame } from "remotion";
 
 const scenes = [
-  {
-    kicker: "EL MENSAJE · PARTE 01",
-    title: "UN MENSAJE\nA LAS 03:33",
-    accent: "#8B5CF6"
-  },
-  {
-    kicker: "ALGO NO CUADRA",
-    title: "NO DEBES\nSALIR MAÑANA",
-    accent: "#06B6D4"
-  },
-  {
-    kicker: "LA PRUEBA",
-    title: "UNA FOTO\nIMPOSIBLE",
-    accent: "#F59E0B"
-  },
-  {
-    kicker: "NO ESTÁS SOLO",
-    title: "HAY ALGUIEN\nEN TU CASA",
-    accent: "#EF4444"
-  }
+  { kicker: "EL MENSAJE · PARTE 01", title: "UN MENSAJE\nA LAS 03:33", accent: "#8B5CF6" },
+  { kicker: "ALGO NO CUADRA", title: "NO DEBES\nSALIR MAÑANA", accent: "#06B6D4" },
+  { kicker: "LA PRUEBA", title: "UNA FOTO\nIMPOSIBLE", accent: "#F59E0B" },
+  { kicker: "NO ESTÁS SOLO", title: "HAY ALGUIEN\nEN TU CASA", accent: "#EF4444" }
 ];
 
-export const MenteFlashShort: React.FC = () => {
+type Props = { sceneDurations?: number[] };
+
+export const MenteFlashShort: React.FC<Props> = ({ sceneDurations = [255, 255, 255, 255] }) => {
   const frame = useCurrentFrame();
-  const sceneDuration = 255;
-  const sceneIndex = Math.min(scenes.length - 1, Math.floor(frame / sceneDuration));
+  const durations = scenes.map((_, index) => Math.max(1, sceneDurations[index] ?? 255));
+  const totalDuration = durations.reduce((total, value) => total + value, 0);
+  let sceneIndex = 0;
+  let sceneStart = 0;
+  for (let index = 0; index < durations.length; index++) {
+    if (frame < sceneStart + durations[index]) {
+      sceneIndex = index;
+      break;
+    }
+    sceneStart += durations[index];
+    sceneIndex = Math.min(index + 1, durations.length - 1);
+  }
   const scene = scenes[sceneIndex];
-  const localFrame = frame - sceneIndex * sceneDuration;
+  const sceneDuration = durations[sceneIndex];
+  const localFrame = frame - sceneStart;
   const enter = interpolate(localFrame, [0, 18], [0, 1], { extrapolateRight: "clamp" });
   const exit = interpolate(localFrame, [sceneDuration - 18, sceneDuration], [1, 0], { extrapolateLeft: "clamp" });
   const opacity = Math.min(enter, exit);
   const translateY = interpolate(enter, [0, 1], [70, 0]);
-  const captionOpacity = interpolate(localFrame, [28, 42], [0, 1], { extrapolateRight: "clamp" });
 
   return (
     <AbsoluteFill style={{
@@ -83,7 +79,7 @@ export const MenteFlashShort: React.FC = () => {
         height: 8, background: "rgba(255,255,255,.16)", borderRadius: 20
       }}>
         <div style={{
-          height: "100%", width: `${(frame / 1020) * 100}%`,
+          height: "100%", width: `${(frame / totalDuration) * 100}%`,
           background: scene.accent, borderRadius: 20
         }} />
       </div>
