@@ -13,12 +13,14 @@ type Props = {
   sceneDurations?: number[];
   sceneImages?: string[][];
   partNumber?: number;
+  sceneTexts?: { kicker: string; title: string }[];
 };
 
 export const MenteFlashShort: React.FC<Props> = ({
   sceneDurations = [255, 255, 255, 255],
   sceneImages = [],
-  partNumber = 1
+  partNumber = 1,
+  sceneTexts = []
 }) => {
   const frame = useCurrentFrame();
   const durations = scenes.map((_, index) => index === 4 ? 150 : Math.max(1, sceneDurations[index] ?? 255));
@@ -34,7 +36,8 @@ export const MenteFlashShort: React.FC<Props> = ({
     sceneIndex = Math.min(index + 1, durations.length - 1);
   }
   const scene = scenes[sceneIndex];
-  const sceneKicker = sceneIndex === 0 ? `EL MENSAJE · PARTE ${String(partNumber).padStart(2, "0")}` : scene.kicker;
+  const sceneText = sceneTexts[sceneIndex] ?? { kicker: scene.kicker, title: scene.title };
+  const sceneKicker = sceneIndex === 0 ? `EL MENSAJE · PARTE ${String(partNumber).padStart(2, "0")}` : sceneText.kicker;
   const sceneDuration = durations[sceneIndex];
   const localFrame = frame - sceneStart;
   const shots = sceneImages[sceneIndex] ?? [];
@@ -82,7 +85,7 @@ export const MenteFlashShort: React.FC<Props> = ({
       <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(3,5,12,.55) 0%, rgba(3,5,12,.08) 35%, rgba(3,5,12,.2) 58%, rgba(3,5,12,.82) 100%)" }} />
       <div style={{ opacity, transform: "translateY(0px)", textAlign: "center", width: "100%", zIndex: 2, position: "absolute", top: "38%", padding: "0 70px" }}>
         <div style={{ display: "inline-block", padding: "15px 25px", borderRadius: 999, border: `2px solid ${scene.accent}`, color: "white", background: "rgba(5,6,13,.62)", fontSize: 25, fontWeight: 800, letterSpacing: 5, marginBottom: 45, textShadow: "0 2px 10px #000" }}>{sceneKicker}</div>
-        <div style={{ whiteSpace: "pre-line", fontSize: 78, lineHeight: 1.16, fontWeight: 900, letterSpacing: -2, textShadow: "0 8px 35px rgba(0,0,0,.9)" }}>{scene.title}</div>
+        <div style={{ whiteSpace: "pre-line", fontSize: 78, lineHeight: 1.16, fontWeight: 900, letterSpacing: -2, textShadow: "0 8px 35px rgba(0,0,0,.9)" }}>{sceneText.title}</div>
       </div>
 
     </AbsoluteFill>
