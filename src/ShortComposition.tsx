@@ -34,7 +34,7 @@ export const MenteFlashShort: React.FC<Props> = ({
   const sceneDuration = durations[sceneIndex];
   const localFrame = frame - sceneStart;
   const shots = sceneImages[sceneIndex] ?? [];
-  const shotDuration = 105;
+  const shotDuration = shots.length ? sceneDuration / shots.length : 105;
   const shotIndex = shots.length ? Math.min(shots.length - 1, Math.floor(localFrame / shotDuration)) : -1;
   const imagePath = shotIndex >= 0 ? shots[shotIndex] : null;
   const shotFrame = localFrame - Math.max(0, shotIndex) * shotDuration;
