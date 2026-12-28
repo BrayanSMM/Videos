@@ -82,7 +82,7 @@ def main() -> int:
         scene_images.append([
             path.relative_to(ROOT / "public").as_posix() for path in files
         ])
-     shot_count = sum(len(items) for items in scene_images)
+    shot_count = sum(len(items) for items in scene_images)
     print(f"Imágenes encontradas: {shot_count} en {image_root}")
     if shot_count == 0:
         print("AVISO: No hay imágenes instaladas todavía. Se mostrará el fondo de reserva.")
@@ -90,7 +90,7 @@ def main() -> int:
     segment_files: list[Path] = []
 
     for index, paragraph in enumerate(SCENES, start=1):
-         raw_wav = OUTPUT / f"narracion-escena-{index}-raw.wav"
+        raw_wav = OUTPUT / f"narracion-escena-{index}-raw.wav"
         fixed_wav = OUTPUT / f"narracion-escena-{index}.wav"
         print(f"Generando narración de la escena {index}/4...")
         run([
