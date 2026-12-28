@@ -54,6 +54,10 @@ def search_commons(query, used):
         info = (page.get("imageinfo") or [{}])[0]
         meta = info.get("extmetadata", {})
         license_name = meta.get("LicenseShortName", {}).get("value", "")
+        mime = info.get("mime", "").lower()
+        # Commons también devuelve PDF, audio y vídeo: nunca guardarlos como JPG.
+        if mime not in ("image/jpeg", "image/png", "image/webp"):
+            continue
         if not any(x.lower() in license_name.lower() for x in ALLOWED):
             continue
         if info.get("width", 0) < 600 or info.get("height", 0) < 400:
@@ -64,6 +68,7 @@ def search_commons(query, used):
         candidates.append({
             "title": title,
             "url": info.get("thumburl") or info.get("url"),
+            "mime": mime,
             "source_url": info.get("descriptionurl"),
             "author": meta.get("Artist", {}).get("value", "Autor no indicado"),
             "credit": meta.get("Credit", {}).get("value", ""),
@@ -105,8 +110,19 @@ def main():
                 try:
                     req = Request(item["url"], headers=HEADERS)
                     with urlopen(req, timeout=45) as response:
-                        payload = response.read()
-                    if len(payload) < 20_000:
+                        content_type = response.headers.get("Content-Type", "").split(";")[0].lower()
+                    payload = response.read()
+                    if content_type not in ("image/jpeg", "image/png", "image/webp") or len(payload) < 20_000:
+                        print(f"Saltada descarga que no es imagen válida: {item['title']} ({content_type})")
+                        continue
+                    # Verificar firma real del archivo, no solo su extensión HTTP.
+                    valid = (
+                        (content_type == "image/jpeg" and payload.startswith(b"\\xff\\xd8\\xff")) or
+                        (content_type == "image/png" and payload.startswith(b"\\x89PNG\\r\\n\\x1a\\n")) or
+                        (content_type == "image/webp" and payload[:4] == b"RIFF" and payload[8:12] == b"WEBP")
+                    )
+                    if not valid:
+                        print(f"Saltada descarga con formato inesperado: {item['title']}")
                         continue
                     destination.write_bytes(payload)
                 except Exception as exc:
@@ -120,7 +136,7 @@ def main():
                 print(f"OK {item['file']} — {item['title']} [{item['license']}]")
             if got >= args.limit:
                 break
-            time.sleep(0.25)
+            time.sleep(1.5)
         if got == 0:
             print(f"Sin imágenes válidas para escena {scene_index}; el render usará el fondo de reserva.")
     out = root / "public" / "images" / f"episode-{args.episode:02d}" / "credits.json"
