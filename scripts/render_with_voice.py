@@ -26,7 +26,7 @@ MODEL = "es_ES-davefx-medium"
 FPS = 30
 def scene_duration(text: str) -> float:
     words = len(text.split())
-    return round(max(7.5, min(14.0, words / 2.7 + 1.2)), 2)
+    return round(max(14.0, min(24.0, words / 2.5 + 2.5)), 2)
 
 
 CATALOG = ROOT / "series" / "episodes.json"
