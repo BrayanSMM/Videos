@@ -3,38 +3,30 @@ import { AbsoluteFill, interpolate, useCurrentFrame } from "remotion";
 
 const scenes = [
   {
-    kicker: "MENTE FLASH",
-    title: "Tu cerebro\npuede aprender\nmás rápido",
-    caption: "Comprender es mejor que memorizar sin pensar.",
-    subtitles: [{ start: 18, end: 105, text: "Tu cerebro puede aprender más rápido" }, { start: 105, end: 220, text: "Comprende cada idea, no memorices sin pensar" }],
+    kicker: "EL MENSAJE · PARTE 01",
+    title: "UN MENSAJE\nA LAS 03:33",
     accent: "#8B5CF6"
   },
   {
-    kicker: "TRUCO 01",
-    title: "Haz preguntas\nantes de leer",
-    caption: "Haz preguntas para activar tu curiosidad.",
-    subtitles: [{ start: 12, end: 105, text: "Mira el título y hazte preguntas" }, { start: 105, end: 220, text: "Tu mente buscará respuestas y prestará atención" }],
+    kicker: "ALGO NO CUADRA",
+    title: "NO DEBES\nSALIR MAÑANA",
     accent: "#06B6D4"
   },
   {
-    kicker: "TRUCO 02",
-    title: "Explica la idea\ncon tus palabras",
-    caption: "Explica lo aprendido sin mirar tus apuntes.",
-    subtitles: [{ start: 12, end: 105, text: "Cierra el libro y explica lo aprendido" }, { start: 105, end: 220, text: "Si te atascas, revisa esa parte" }],
+    kicker: "LA PRUEBA",
+    title: "UNA FOTO\nIMPOSIBLE",
     accent: "#F59E0B"
   },
   {
-    kicker: "RECUERDA",
-    title: "Aprender mejor\nes practicar",
-    caption: "Practica y repasa un poco cada día.",
-    subtitles: [{ start: 12, end: 105, text: "Practica un poco cada día" }, { start: 105, end: 220, text: "Repasa y guarda este consejo" }],
-    accent: "#22C55E"
+    kicker: "NO ESTÁS SOLO",
+    title: "HAY ALGUIEN\nEN TU CASA",
+    accent: "#EF4444"
   }
 ];
 
 export const MenteFlashShort: React.FC = () => {
   const frame = useCurrentFrame();
-  const sceneDuration = 225;
+  const sceneDuration = 255;
   const sceneIndex = Math.min(scenes.length - 1, Math.floor(frame / sceneDuration));
   const scene = scenes[sceneIndex];
   const localFrame = frame - sceneIndex * sceneDuration;
@@ -91,7 +83,7 @@ export const MenteFlashShort: React.FC = () => {
         height: 8, background: "rgba(255,255,255,.16)", borderRadius: 20
       }}>
         <div style={{
-          height: "100%", width: `${(frame / 900) * 100}%`,
+          height: "100%", width: `${(frame / 1020) * 100}%`,
           background: scene.accent, borderRadius: 20
         }} />
       </div>
