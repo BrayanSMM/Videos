@@ -5,25 +5,25 @@ const scenes = [
   {
     kicker: "MENTE FLASH",
     title: "Tu cerebro\npuede aprender\nmás rápido",
-    caption: "Hay formas de aprender mejor cada día.",
+    caption: "Comprender es mejor que memorizar sin pensar.",
     accent: "#8B5CF6"
   },
   {
     kicker: "TRUCO 01",
     title: "Haz preguntas\nantes de leer",
-    caption: "Activa tu curiosidad antes de empezar.",
+    caption: "Haz preguntas para activar tu curiosidad.",
     accent: "#06B6D4"
   },
   {
     kicker: "TRUCO 02",
     title: "Explica la idea\ncon tus palabras",
-    caption: "Si puedes explicarlo, lo estás entendiendo.",
+    caption: "Explica lo aprendido sin mirar tus apuntes.",
     accent: "#F59E0B"
   },
   {
     kicker: "RECUERDA",
     title: "Aprender mejor\nes practicar",
-    caption: "Guarda este consejo y ponlo a prueba.",
+    caption: "Practica y repasa un poco cada día.",
     accent: "#22C55E"
   }
 ];
