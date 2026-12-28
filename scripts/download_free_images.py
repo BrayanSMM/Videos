@@ -113,7 +113,7 @@ def main():
                     print(f"No se pudo descargar {item['title']}: {exc}")
                     continue
                 used.add(item["title"])
-                item.update({"episode": args.episode, "scene": scene_index, "file": str(destination.relative_to(root)).replace("\\\\", "/")})
+                item.update({"episode": args.episode, "scene": scene_index, "file": str(destination.relative_to(root)).replace("\\", "/")})
                 credits.append(item)
                 got += 1
                 total += 1
