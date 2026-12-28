@@ -96,6 +96,7 @@ def main() -> int:
         print("ERROR: Whisper no ha detectado palabras en la narración.", file=sys.stderr)
         return 1
 
+    # Agrupa pocas palabras por línea y anima el resaltado karaoke según el tiempo real de cada palabra.
     groups = []
     current = []
     for word in words:
@@ -123,13 +124,17 @@ def main() -> int:
         "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text"
     ]
     for group in groups:
-        phrase = " ".join(item.word.strip() for item in group).strip()
-        phrase = phrase.replace("{", r"\\{").replace("}", r"\\}")
+        karaoke_text = []
+        for item in group:
+            duration_cs = max(1, round((item.end - item.start) * 100))
+            safe_word = item.word.strip().replace("{", "").replace("}", "")
+            karaoke_text.append(f"{{\\kf{duration_cs}}}{safe_word}")
+        phrase = " ".join(karaoke_text)
         ass_lines.append(
             f"Dialogue: 0,{ass_time(group[0].start)},{ass_time(group[-1].end)},Default,,0,0,0,,{phrase}"
         )
     subtitle_file = OUTPUT / "subtitulos-sincronizados.ass"
-    subtitle_file.write_text("\\n".join(ass_lines) + "\\n", encoding="utf-8-sig")
+    subtitle_file.write_text("\n".join(ass_lines) + "\n", encoding="utf-8-sig")
 
     print("Renderizando el vídeo con subtítulos sincronizados...")
     run([
@@ -141,7 +146,7 @@ def main() -> int:
     ])
 
     print(f"\\nLISTO: {FINAL_VIDEO}")
-    print("Subtítulos generados con marcas temporales detectadas palabra a palabra.")
+    print("Subtítulos karaoke: cada palabra se resalta al pronunciarse, usando sus tiempos detectados.")
     return 0
 
 
