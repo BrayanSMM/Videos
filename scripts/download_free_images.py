@@ -77,7 +77,7 @@ def search_openverse(query, used):
     return candidates
 
 def main():
-    parser = argparse.ArgumentParser(description="Descarga imágenes gratuitas de Wikimedia Commons.")
+    parser = argparse.ArgumentParser(description="Descarga imágenes gratuitas de Openverse.")
     parser.add_argument("--episode", type=int, default=1, help="Número de episodio (1-12)")
     parser.add_argument("--limit", type=int, default=4, help="Máximo de imágenes por escena")
     args = parser.parse_args()
@@ -101,18 +101,15 @@ def main():
             for item in results:
                 if got >= args.limit:
                     break
-                ext = ".jpg"
-                filename = f"shot-{got + 1:02d}{ext}"
-                destination = folder / filename
+                filename = f"shot-{got + 1:02d}"
                 try:
                     req = Request(item["url"], headers=HEADERS)
                     with urlopen(req, timeout=45) as response:
                         content_type = response.headers.get("Content-Type", "").split(";")[0].lower()
-                    payload = response.read()
+                        payload = response.read()
                     if content_type not in ("image/jpeg", "image/png", "image/webp") or len(payload) < 20_000:
                         print(f"Saltada descarga que no es imagen válida: {item['title']} ({content_type})")
                         continue
-                    # Verificar firma real del archivo, no solo su extensión HTTP.
                     valid = (
                         (content_type == "image/jpeg" and payload.startswith(bytes.fromhex("FFD8FF"))) or
                         (content_type == "image/png" and payload.startswith(bytes.fromhex("89504E470D0A1A0A"))) or
@@ -121,7 +118,9 @@ def main():
                     if not valid:
                         print(f"Saltada descarga con formato inesperado: {item['title']}")
                         continue
-                    ext = {"image/jpeg": ".jpg", "image/png": ".png", "image/webp": ".webp"}[content_type]\n                    destination = folder / (filename + ext)\n                    destination.write_bytes(payload)
+                    ext = {"image/jpeg": ".jpg", "image/png": ".png", "image/webp": ".webp"}[content_type]
+                    destination = folder / (filename + ext)
+                    destination.write_bytes(payload)
                 except Exception as exc:
                     print(f"No se pudo descargar {item['title']}: {exc}")
                     continue
