@@ -11,6 +11,8 @@ Requisitos:
 """
 from __future__ import annotations
 
+import argparse
+import json
 import shutil
 import subprocess
 import sys
@@ -24,13 +26,10 @@ MODEL = "es_ES-davefx-medium"
 FPS = 30
 SCENE_SECONDS = 8.5
 
-# Cada párrafo corresponde a una escena del episodio narrativo.
-SCENES = [
-    "A las tres y treinta y tres de la madrugada, el móvil de Daniel vibró. Un mensaje de un número desconocido iluminó la habitación.",
-    "Decía: mañana no salgas de casa. Daniel soltó una risa nerviosa. Entonces llegó otro mensaje: soy tú, dentro de diez años.",
-    "Pensó que era una broma, hasta que recibió una fotografía de su dormitorio. La imagen parecía tomada desde dentro de su propia casa.",
-    "Daniel amplió la foto. Detrás de él había una silueta oscura. El teléfono vibró otra vez: no estás solo en casa.",
-]
+CATALOG = ROOT / "series" / "episodes.json"
+SCENES: list[str] = []
+EPISODE_ID = 1
+EPISODE_TITLE = ""
 
 
 def run(command: list[str], *, input_text: str | None = None) -> None:
@@ -38,6 +37,23 @@ def run(command: list[str], *, input_text: str | None = None) -> None:
 
 
 def main() -> int:
+    global SCENES, EPISODE_ID, EPISODE_TITLE, FINAL_VIDEO
+    parser = argparse.ArgumentParser(description="Genera un episodio de MENTE FLASH STUDIO.")
+    parser.add_argument("--episode", type=int, default=1, choices=range(1, 13), help="Número de episodio (1-12).")
+    args = parser.parse_args()
+    if not CATALOG.exists():
+        print(f"ERROR: No encuentro el catálogo {CATALOG}", file=sys.stderr)
+        return 1
+    catalog = json.loads(CATALOG.read_text(encoding="utf-8"))
+    selected = next((item for item in catalog["episodes"] if item["id"] == args.episode), None)
+    if selected is None or len(selected.get("scenes", [])) != 4:
+        print("ERROR: El episodio debe tener exactamente cuatro escenas.", file=sys.stderr)
+        return 1
+    EPISODE_ID = selected["id"]
+    EPISODE_TITLE = selected["title"]
+    SCENES = selected["scenes"]
+    FINAL_VIDEO = OUTPUT / f"episodio-{EPISODE_ID:02d}.mp4"
+    print(f"\nMENTE FLASH STUDIO — Episodio {EPISODE_ID}: {EPISODE_TITLE}\n")
     if shutil.which("ffmpeg") is None:
         print("ERROR: FFmpeg no está disponible en PATH.", file=sys.stderr)
         return 1
