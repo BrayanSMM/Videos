@@ -100,7 +100,7 @@ export const MenteFlashShort: React.FC = () => {
         border: "1px solid rgba(255,255,255,0.16)",
         fontSize: 34, fontWeight: 700, lineHeight: 1.25,
         textShadow: "0 3px 12px rgba(0,0,0,.55)"
-      }}>{scene.caption}</div>
+      }}>{""}</div>
       {activeSubtitle && (
         <div style={{
           position: "absolute", bottom: 405, left: 82, right: 82,
