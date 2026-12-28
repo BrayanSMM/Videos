@@ -33,20 +33,16 @@ El archivo `series/visual-shot-plan.json` contiene 192 prompts (4 por escena) pa
 No se invoca ningún servicio de generación de imágenes de pago desde el render. Las imágenes deben estar disponibles localmente en esta biblioteca. El motor de vídeo no descarga imágenes de sitios externos ni consume créditos.
 
 
-## Descargar imágenes gratuitas automáticamente (sin API ni créditos)
+## Descargar imágenes gratuitas automáticamente (sin API key ni créditos)
 
-Desde la carpeta del proyecto, ejecuta en PowerShell:
+El descargador utiliza la API pública de **Openverse**, un buscador de imágenes con licencias abiertas. Admite consultas anónimas gratuitas con límites de uso; no requiere clave API para un uso moderado. Consulta la documentación oficial: https://api.openverse.org/v1/
+
+Desde PowerShell, en la carpeta del proyecto:
 
 ```powershell
 python scripts/download_free_images.py --episode 1
 ```
 
-El script busca fotografías en Wikimedia Commons, filtra resultados por licencias abiertas habituales (CC0, dominio público, CC BY y CC BY-SA), descarga hasta cuatro imágenes por escena y crea un archivo `credits.json` con autor, licencia y enlace de origen. No usa servicios de generación de pago ni necesita una clave API.
+Para otro episodio, cambia el número. El programa intenta descargar hasta cuatro imágenes por escena y guarda autor, licencia y enlace de origen en `credits.json`.
 
-Para otro episodio, cambia el número:
-
-```powershell
-python scripts/download_free_images.py --episode 2
-```
-
-**Importante:** los resultados son fotografías reales encontradas por palabras clave, no imágenes generadas ni una recreación consistente de Daniel. Revisa visualmente las imágenes y los créditos/licencias de cada archivo antes de publicar. Wikimedia Commons advierte que las condiciones pueden variar por archivo y que hay que comprobarlas individualmente: https://commons.wikimedia.org/wiki/Commons:Reusing_content_outside_Wikimedia
+El filtro prioriza licencias CC0, dominio público, CC BY y CC BY-SA aptas para uso comercial. Aun así, revisa cada ficha original, la atribución y las condiciones antes de publicar. No se garantiza que todas las imágenes representen exactamente lo narrado ni que mantengan el mismo rostro del protagonista.
