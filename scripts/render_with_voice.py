@@ -119,7 +119,7 @@ def main() -> int:
         "PlayResY: 1920", "WrapStyle: 2", "ScaledBorderAndShadow: yes", "",
         "[V4+ Styles]",
         "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding",
-        "Style: Default,Arial,42,&H00FFFFFF,&H0000FFFF,&H00101018,&HCC080A16,-1,0,0,0,100,100,0,0,1,2,0,2,90,90,235,1",
+        "Style: Default,Arial,42,&H00FFFFFF,&H0000FFFF,&H00101018,&HCC080A16,-1,0,0,0,100,100,0,0,3,12,0,2,90,90,390,1",
         "", "[Events]",
         "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text"
     ]
