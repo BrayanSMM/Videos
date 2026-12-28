@@ -7,7 +7,8 @@
     "studio": "remotion studio src/index.ts",
     "render:demo": "remotion render src/index.ts MenteFlashDemo output/mente-flash-demo.mp4",
     "build": "tsc --noEmit",
-    "voice:demo": "python scripts/generate_voice.py"
+    "voice:demo": "python scripts/generate_voice.py",
+    "render:voice": "python scripts/render_with_voice.py"
   },
   "dependencies": {
     "@remotion/cli": "latest",
