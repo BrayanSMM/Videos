@@ -55,9 +55,6 @@ export const MenteFlashShort: React.FC<Props> = ({
         <AbsoluteFill style={{ background: "radial-gradient(circle at 50% 35%, #20234a 0%, #090b18 55%, #05060d 100%)" }} />
       )}
       <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(3,5,12,.55) 0%, rgba(3,5,12,.08) 35%, rgba(3,5,12,.2) 58%, rgba(3,5,12,.82) 100%)" }} />
-      <div style={{ position: "absolute", top: 105, left: 80, right: 80, display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 26, fontWeight: 800, letterSpacing: 4, color: "#e5e7eb", textShadow: "0 2px 12px #000" }}>
-        <span>MENTE FLASH STUDIO</span><span>●●●</span>
-      </div>
       <div style={{ opacity, transform: "translateY(0px)", textAlign: "center", width: "100%", zIndex: 2, position: "absolute", top: "38%", padding: "0 70px" }}>
         <div style={{ display: "inline-block", padding: "15px 25px", borderRadius: 999, border: `2px solid ${scene.accent}`, color: "white", background: "rgba(5,6,13,.62)", fontSize: 25, fontWeight: 800, letterSpacing: 5, marginBottom: 45, textShadow: "0 2px 10px #000" }}>{scene.kicker}</div>
         <div style={{ whiteSpace: "pre-line", fontSize: 78, lineHeight: 1.16, fontWeight: 900, letterSpacing: -2, textShadow: "0 8px 35px rgba(0,0,0,.9)" }}>{scene.title}</div>
