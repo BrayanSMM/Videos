@@ -24,9 +24,14 @@ VIDEO = OUTPUT / "mente-flash-demo.mp4"
 FINAL_VIDEO = OUTPUT / "episodio-01.mp4"
 MODEL = "es_ES-davefx-medium"
 FPS = 30
-def scene_duration(text: str) -> float:
-    words = len(text.split())
-    return round(max(14.0, min(24.0, words / 2.5 + 2.5)), 2)
+def audio_duration(path: Path) -> float:
+    """Devuelve la duración real del WAV usando ffprobe."""
+    result = subprocess.run(
+        ["ffprobe", "-v", "error", "-show_entries", "format=duration",
+         "-of", "default=noprint_wrappers=1:nokey=1", str(path)],
+        cwd=ROOT, capture_output=True, text=True, check=True
+    )
+    return float(result.stdout.strip())
 
 
 CATALOG = ROOT / "series" / "episodes.json"
@@ -55,9 +60,9 @@ def main() -> int:
     EPISODE_ID = selected["id"]
     EPISODE_TITLE = selected["title"]
     SCENES = selected["scenes"]
-    scene_durations = [scene_duration(scene) for scene in SCENES]
-    scene_frames = [round(seconds * FPS) for seconds in scene_durations]
-    total_seconds = sum(scene_durations)
+    scene_durations: list[float] = []
+    scene_frames: list[int] = []
+    total_seconds = 0.0
     FINAL_VIDEO = OUTPUT / f"episodio-{EPISODE_ID:02d}.mp4"
     print(f"\nMENTE FLASH STUDIO — Episodio {EPISODE_ID}: {EPISODE_TITLE}\n")
     if shutil.which("ffmpeg") is None:
@@ -77,21 +82,15 @@ def main() -> int:
         scene_images.append([
             path.relative_to(ROOT / "public").as_posix() for path in files
         ])
-    props_file.write_text(
-        json.dumps({"sceneDurations": scene_frames, "sceneImages": scene_images}),
-        encoding="utf-8"
-    )
-    shot_count = sum(len(items) for items in scene_images)
+     shot_count = sum(len(items) for items in scene_images)
     print(f"Imágenes encontradas: {shot_count} en {image_root}")
     if shot_count == 0:
         print("AVISO: No hay imágenes instaladas todavía. Se mostrará el fondo de reserva.")
-    print(f"Duración calculada: {total_seconds:.1f} segundos. Renderizando la base visual...")
-    run(["npx.cmd", "remotion", "render", "src/index.ts", "MenteFlashDemo", str(VIDEO.relative_to(ROOT)), f"--props={props_file.relative_to(ROOT).as_posix()}"])
+    print("Generando la voz y midiendo la duración real de cada escena...")
     segment_files: list[Path] = []
 
     for index, paragraph in enumerate(SCENES, start=1):
-        duration = scene_durations[index - 1]
-        raw_wav = OUTPUT / f"narracion-escena-{index}-raw.wav"
+         raw_wav = OUTPUT / f"narracion-escena-{index}-raw.wav"
         fixed_wav = OUTPUT / f"narracion-escena-{index}.wav"
         print(f"Generando narración de la escena {index}/4...")
         run([
@@ -100,15 +99,26 @@ def main() -> int:
             "-f", str(raw_wav),
             "--", paragraph,
         ])
-        # Cada bloque ocupa el tiempo calculado para su escena.
+        # No añadimos silencio artificial: conservamos solo la voz generada.
         run([
             "ffmpeg", "-y", "-loglevel", "error",
             "-i", str(raw_wav),
-            "-af", f"apad=pad_dur={duration},atrim=duration={duration}",
             "-ar", "22050", "-ac", "1",
             str(fixed_wav),
         ])
         segment_files.append(fixed_wav)
+        actual_duration = audio_duration(fixed_wav)
+        scene_durations.append(actual_duration)
+        scene_frames.append(round(actual_duration * FPS))
+        print(f"  Escena {index}: {actual_duration:.2f} s de voz (sin pausa añadida)")
+
+    total_seconds = sum(scene_durations)
+    props_file.write_text(
+        json.dumps({"sceneDurations": scene_frames, "sceneImages": scene_images}),
+        encoding="utf-8"
+    )
+    print(f"Duración real de narración: {total_seconds:.1f} segundos. Renderizando la base visual...")
+    run(["npx.cmd", "remotion", "render", "src/index.ts", "MenteFlashDemo", str(VIDEO.relative_to(ROOT)), f"--props={props_file.relative_to(ROOT).as_posix()}"])
 
     concat_file = OUTPUT / "narracion-lista.txt"
     concat_file.write_text(
