@@ -114,7 +114,7 @@ def main() -> int:
 
     total_seconds = sum(scene_durations)
     props_file.write_text(
-        json.dumps({"sceneDurations": scene_frames, "sceneImages": scene_images, "partNumber": EPISODE_ID}),
+        json.dumps({"sceneDurations": scene_frames, "sceneImages": scene_images, "partNumber": EPISODE_ID, "sceneTexts": selected.get("overlays", [])}),
         encoding="utf-8"
     )
     print(f"Duración real de narración: {total_seconds:.1f} segundos. Renderizando la base visual...")
